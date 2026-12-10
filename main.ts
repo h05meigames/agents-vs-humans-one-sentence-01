@@ -96,9 +96,13 @@ function validateSentence(sentence: string): void {
   if (!/[.!?]$/.test(sentence)) {
     throw new Error("entry sentence must end with sentence-ending punctuation");
   }
-  // Exactly one sentence: no sentence-ending punctuation may appear
-  // anywhere except at the very end.
-  if (/[.!?][^.!?]*[.!?]/.test(sentence)) {
+  // Exactly one sentence: count the sentence-ending marks — a period,
+  // exclamation or question mark — and require exactly one, at the end.
+  // (An earlier draft of this check used a paired regex, which was harder
+  // to read and easier to get wrong; counting the marks says directly
+  // what the rule is.)
+  const enders = (sentence.match(/[.!?]/g) ?? []).length;
+  if (enders !== 1) {
     throw new Error("entry sentence must be a single sentence");
   }
 }
